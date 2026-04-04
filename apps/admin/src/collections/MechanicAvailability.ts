@@ -10,23 +10,23 @@ export const MechanicAvailability: CollectionConfig = {
   access: {
     create: ({ req: { user } }) => {
       if (!user) return false
-      if ('role' in user && user.role === 'operator') return true
+      if (user.collection === 'users') return true
       // Mechanics can create (further restricted by beforeChange hook)
       return 'kvkNummer' in user
     },
     read: ({ req: { user } }) => {
       if (!user) return false
-      if ('role' in user && user.role === 'operator') return true
+      if (user.collection === 'users') return true
       return { mechanic: { equals: user.id } }
     },
     update: ({ req: { user } }) => {
       if (!user) return false
-      if ('role' in user && user.role === 'operator') return true
+      if (user.collection === 'users') return true
       return { mechanic: { equals: user.id } }
     },
     delete: ({ req: { user } }) => {
       if (!user) return false
-      if ('role' in user && user.role === 'operator') return true
+      if (user.collection === 'users') return true
       return { mechanic: { equals: user.id } }
     },
   },

@@ -14,19 +14,19 @@ export const Mechanics: CollectionConfig = {
     // Operators see all; mechanics see only themselves
     read: ({ req: { user } }) => {
       if (!user) return false
-      if ('role' in user && user.role === 'operator') return true
+      if (user.collection === 'users') return true
       return { id: { equals: user.id } }
     },
     // Operators can update all; mechanics can update themselves (but not status)
     update: ({ req: { user } }) => {
       if (!user) return false
-      if ('role' in user && user.role === 'operator') return true
+      if (user.collection === 'users') return true
       return { id: { equals: user.id } }
     },
     // Only operators can delete
     delete: ({ req: { user } }) => {
       if (!user) return false
-      return 'role' in user && user.role === 'operator'
+      return user.collection === 'users'
     },
   },
   hooks: {
@@ -135,7 +135,7 @@ export const Mechanics: CollectionConfig = {
       access: {
         update: ({ req: { user } }) => {
           if (!user) return false
-          return 'role' in user && user.role === 'operator'
+          return user.collection === 'users'
         },
         create: () => false,
       },

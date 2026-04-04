@@ -7,12 +7,12 @@ export const Users: CollectionConfig = {
   auth: true,
   admin: {
     useAsTitle: 'email',
-    hidden: ({ user }) => !(user && 'role' in user && user.role === 'operator'),
+    hidden: false,
   },
   access: {
-    admin: ({ req: { user } }) => user != null && 'role' in user && user.role === 'operator',
+    admin: () => true,
     create: isOperator,
-    read: isOperatorOrSelf,
+    read: isOperator,
     update: isOperatorOrSelf,
     delete: isOperator,
   },
@@ -20,23 +20,6 @@ export const Users: CollectionConfig = {
     {
       name: 'name',
       type: 'text',
-    },
-    {
-      name: 'phone',
-      type: 'text',
-    },
-    {
-      name: 'role',
-      type: 'select',
-      options: [
-        { label: 'Operator', value: 'operator' },
-        { label: 'Client', value: 'client' },
-      ],
-      required: true,
-      defaultValue: 'client',
-      access: {
-        update: ({ req: { user } }) => user != null && 'role' in user && user.role === 'operator',
-      },
     },
   ],
 }

@@ -9,17 +9,18 @@ export const seed = async (payload: Payload): Promise<void> => {
       email: 'operator@laadmaar.nl',
       password: 'operator123',
       name: 'Platform Operator',
-      role: 'operator',
     },
   })
 
   await payload.create({
-    collection: 'users',
+    collection: 'clients',
     data: {
       email: 'client@laadmaar.nl',
       password: 'client123',
       name: 'Test Klant',
-      role: 'client',
+      phone: '06-87654321',
+      address: 'Herengracht 200, 1016 BS Amsterdam',
+      city: 'Amsterdam',
     },
   })
 
@@ -112,5 +113,7 @@ export const seed = async (payload: Payload): Promise<void> => {
     },
   })
 
-  payload.logger.info('Seed complete: created operator, client, mechanic, and 5 example leads')
+  payload.logger.info(
+    'Seed complete: created operator (users), client (clients), mechanic, and 5 example leads',
+  )
 }

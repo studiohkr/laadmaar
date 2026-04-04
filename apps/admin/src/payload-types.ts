@@ -65,6 +65,7 @@ export interface Config {
   auth: {
     users: UserAuthOperations;
     mechanics: MechanicAuthOperations;
+    clients: ClientAuthOperations;
   };
   blocks: {};
   collections: {
@@ -73,6 +74,7 @@ export interface Config {
     mechanics: Mechanic;
     leads: Lead;
     'mechanic-availability': MechanicAvailability;
+    clients: Client;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -85,6 +87,7 @@ export interface Config {
     mechanics: MechanicsSelect<false> | MechanicsSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
     'mechanic-availability': MechanicAvailabilitySelect<false> | MechanicAvailabilitySelect<true>;
+    clients: ClientsSelect<false> | ClientsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -100,7 +103,7 @@ export interface Config {
   widgets: {
     collections: CollectionsWidget;
   };
-  user: User | Mechanic;
+  user: User | Mechanic | Client;
   jobs: {
     tasks: unknown;
     workflows: unknown;
@@ -142,6 +145,24 @@ export interface MechanicAuthOperations {
     password: string;
   };
 }
+export interface ClientAuthOperations {
+  forgotPassword: {
+    email: string;
+    password: string;
+  };
+  login: {
+    email: string;
+    password: string;
+  };
+  registerFirstUser: {
+    email: string;
+    password: string;
+  };
+  unlock: {
+    email: string;
+    password: string;
+  };
+}
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
@@ -149,8 +170,6 @@ export interface MechanicAuthOperations {
 export interface User {
   id: number;
   name?: string | null;
-  phone?: string | null;
-  role: 'operator' | 'client';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -295,6 +314,47 @@ export interface MechanicAvailability {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "clients".
+ */
+export interface Client {
+  id: number;
+  name: string;
+  phone?: string | null;
+  address?: string | null;
+  city?: string | null;
+  /**
+   * Automatisch bepaald via adres
+   */
+  latitude?: number | null;
+  /**
+   * Automatisch bepaald via adres
+   */
+  longitude?: number | null;
+  /**
+   * Bird.com contact ID
+   */
+  birdContactId?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'clients';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -336,6 +396,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'mechanic-availability';
         value: number | MechanicAvailability;
+      } | null)
+    | ({
+        relationTo: 'clients';
+        value: number | Client;
       } | null);
   globalSlug?: string | null;
   user:
@@ -346,6 +410,10 @@ export interface PayloadLockedDocument {
     | {
         relationTo: 'mechanics';
         value: number | Mechanic;
+      }
+    | {
+        relationTo: 'clients';
+        value: number | Client;
       };
   updatedAt: string;
   createdAt: string;
@@ -364,6 +432,10 @@ export interface PayloadPreference {
     | {
         relationTo: 'mechanics';
         value: number | Mechanic;
+      }
+    | {
+        relationTo: 'clients';
+        value: number | Client;
       };
   key?: string | null;
   value?:
@@ -395,8 +467,6 @@ export interface PayloadMigration {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
-  phone?: T;
-  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -499,6 +569,35 @@ export interface MechanicAvailabilitySelect<T extends boolean = true> {
   type?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "clients_select".
+ */
+export interface ClientsSelect<T extends boolean = true> {
+  name?: T;
+  phone?: T;
+  address?: T;
+  city?: T;
+  latitude?: T;
+  longitude?: T;
+  birdContactId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

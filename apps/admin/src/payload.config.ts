@@ -10,6 +10,7 @@ import { Media } from './collections/Media'
 import { Mechanics } from './collections/Mechanics'
 import { Leads } from './collections/Leads'
 import { MechanicAvailability } from './collections/MechanicAvailability'
+import { Clients } from './collections/Clients'
 import { seed } from './seed'
 
 const filename = fileURLToPath(import.meta.url)
@@ -22,7 +23,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media, Mechanics, Leads, MechanicAvailability],
+  collections: [Users, Media, Mechanics, Leads, MechanicAvailability, Clients],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

@@ -126,7 +126,7 @@ export const Leads: CollectionConfig = {
     create: () => true,
     read: ({ req: { user } }) => {
       if (!user) return false
-      if ('role' in user && user.role === 'operator') return true
+      if (user.collection === 'users') return true
       if ('kvkNummer' in user) return { state: { equals: 'qualified' } }
       return false
     },
