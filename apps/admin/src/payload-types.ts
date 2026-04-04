@@ -64,11 +64,15 @@ export type SupportedTimezones =
 export interface Config {
   auth: {
     users: UserAuthOperations;
+    mechanics: MechanicAuthOperations;
   };
   blocks: {};
   collections: {
     users: User;
     media: Media;
+    mechanics: Mechanic;
+    leads: Lead;
+    'mechanic-availability': MechanicAvailability;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -78,6 +82,9 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    mechanics: MechanicsSelect<false> | MechanicsSelect<true>;
+    leads: LeadsSelect<false> | LeadsSelect<true>;
+    'mechanic-availability': MechanicAvailabilitySelect<false> | MechanicAvailabilitySelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -93,13 +100,31 @@ export interface Config {
   widgets: {
     collections: CollectionsWidget;
   };
-  user: User;
+  user: User | Mechanic;
   jobs: {
     tasks: unknown;
     workflows: unknown;
   };
 }
 export interface UserAuthOperations {
+  forgotPassword: {
+    email: string;
+    password: string;
+  };
+  login: {
+    email: string;
+    password: string;
+  };
+  registerFirstUser: {
+    email: string;
+    password: string;
+  };
+  unlock: {
+    email: string;
+    password: string;
+  };
+}
+export interface MechanicAuthOperations {
   forgotPassword: {
     email: string;
     password: string;
@@ -125,7 +150,7 @@ export interface User {
   id: number;
   name?: string | null;
   phone?: string | null;
-  role: 'operator' | 'client' | 'mechanic';
+  role: 'operator' | 'client';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -166,6 +191,110 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mechanics".
+ */
+export interface Mechanic {
+  id: number;
+  /**
+   * Kamer van Koophandel registratienummer
+   */
+  kvkNummer: string;
+  bedrijfsnaam: string;
+  contactpersoon: string;
+  telefoon?: string | null;
+  /**
+   * Volledig adres (straat, huisnummer, postcode, plaats)
+   */
+  adres: string;
+  /**
+   * Automatisch bepaald via adres
+   */
+  latitude?: number | null;
+  /**
+   * Automatisch bepaald via adres
+   */
+  longitude?: number | null;
+  /**
+   * Maximale reisafstand in kilometers
+   */
+  straal: number;
+  /**
+   * Alleen beheerders kunnen de status wijzigen
+   */
+  status: 'pending' | 'active' | 'rejected';
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'mechanics';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leads".
+ */
+export interface Lead {
+  id: number;
+  name: string;
+  email: string;
+  phone?: string | null;
+  /**
+   * Volledig adres (straat, huisnummer, postcode, plaats)
+   */
+  address: string;
+  /**
+   * Automatisch bepaald via adres
+   */
+  latitude?: number | null;
+  /**
+   * Automatisch bepaald via adres
+   */
+  longitude?: number | null;
+  city?: string | null;
+  availability?: {
+    from?: string | null;
+    to?: string | null;
+  };
+  deadline?: string | null;
+  state: 'new' | 'contacted' | 'qualified' | 'matched' | 'scheduled' | 'installed' | 'closed_won' | 'closed_lost';
+  /**
+   * Automatisch ingesteld bij koppeling
+   */
+  matchedMechanic?: (number | null) | Mechanic;
+  /**
+   * Datum van de geplande installatie
+   */
+  scheduledDate?: string | null;
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mechanic-availability".
+ */
+export interface MechanicAvailability {
+  id: number;
+  mechanic: number | Mechanic;
+  date: string;
+  type: 'available' | 'unavailable';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -195,12 +324,29 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'mechanics';
+        value: number | Mechanic;
+      } | null)
+    | ({
+        relationTo: 'leads';
+        value: number | Lead;
+      } | null)
+    | ({
+        relationTo: 'mechanic-availability';
+        value: number | MechanicAvailability;
       } | null);
   globalSlug?: string | null;
-  user: {
-    relationTo: 'users';
-    value: number | User;
-  };
+  user:
+    | {
+        relationTo: 'users';
+        value: number | User;
+      }
+    | {
+        relationTo: 'mechanics';
+        value: number | Mechanic;
+      };
   updatedAt: string;
   createdAt: string;
 }
@@ -210,10 +356,15 @@ export interface PayloadLockedDocument {
  */
 export interface PayloadPreference {
   id: number;
-  user: {
-    relationTo: 'users';
-    value: number | User;
-  };
+  user:
+    | {
+        relationTo: 'users';
+        value: number | User;
+      }
+    | {
+        relationTo: 'mechanics';
+        value: number | Mechanic;
+      };
   key?: string | null;
   value?:
     | {
@@ -280,6 +431,74 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mechanics_select".
+ */
+export interface MechanicsSelect<T extends boolean = true> {
+  kvkNummer?: T;
+  bedrijfsnaam?: T;
+  contactpersoon?: T;
+  telefoon?: T;
+  adres?: T;
+  latitude?: T;
+  longitude?: T;
+  straal?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leads_select".
+ */
+export interface LeadsSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  phone?: T;
+  address?: T;
+  latitude?: T;
+  longitude?: T;
+  city?: T;
+  availability?:
+    | T
+    | {
+        from?: T;
+        to?: T;
+      };
+  deadline?: T;
+  state?: T;
+  matchedMechanic?: T;
+  scheduledDate?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mechanic-availability_select".
+ */
+export interface MechanicAvailabilitySelect<T extends boolean = true> {
+  mechanic?: T;
+  date?: T;
+  type?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
