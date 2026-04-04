@@ -1,239 +1,145 @@
 # Repository Primer
 
-<!--
-  QUICK START: Minimum viable primer - fill in "What This Repo Is", "Tech Stack",
-  and "Build Commands". Expand from there as you learn what context Claude needs most.
--->
-
-<!--
-  This file tells Claude about YOUR repository. Fill in each section below with
-  your project's specifics. Delete sections that don't apply. The more accurate
-  and detailed this file is, the better Claude will understand your codebase and
-  make correct decisions without asking unnecessary questions.
--->
-
 ## What This Repo Is
 
-<!-- REPLACE: 1-3 sentences describing what this project does, who it serves, and its primary purpose. -->
-
-<!-- Examples (delete these and write your own):
-  - "A B2B SaaS dashboard for fleet management companies to track vehicles, drivers, and maintenance schedules."
-  - "An open-source CLI tool that generates TypeScript types from OpenAPI specifications."
-  - "An e-commerce storefront with a React frontend, Node.js API, and PostgreSQL database."
--->
+A platform which connects electrical mechanics to clients which want an at home charging station for their electric vehicles. It contains tools for electrical mechanics, possible clients, and the platform operators.
 
 ## Product / Feature Structure
 
-<!-- REPLACE: Describe the main products, features, or modules in your application. Delete this section if not applicable. -->
+### Routes
 
-<!-- Example format (delete and replace with your own):
+| Route                     | Type | Description                                |
+| ------------------------- | ---- | ------------------------------------------ |
+| `/`                       | Page | Frontend home page (auth-aware welcome)    |
+| `/monteur/aanmelden`      | Page | Dutch mechanic signup form (public)        |
+| `/admin/[[...segments]]`  | Page | Payload CMS admin panel (operators only)   |
+| `/api/[...slug]`          | API  | Payload REST API (collections, auth, etc.) |
+| `/api/graphql`            | API  | Payload GraphQL endpoint                   |
+| `/api/graphql-playground` | API  | GraphQL Playground UI                      |
+| `/my-route`               | API  | Example custom API route                   |
 
-| Feature / Module | Route / Entry Point | Description                              |
-| ---------------- | ------------------- | ---------------------------------------- |
-| **Dashboard**    | `/dashboard`        | Main analytics view for logged-in users  |
-| **Public API**   | `/api/v2/`          | REST API consumed by mobile apps         |
-| **Admin Panel**  | `/admin`            | Internal tool for support team           |
-
--->
+<!-- | Feature / Module    | Route / Entry Point | Description                           |
+| ------------------- | ------------------- | ------------------------------------- |
+| **Admin Dashboard** | `/admin`            | Main dashboard for platform operators |
+| **Monteurs**        | `/admin/monteurs`   | Monteurs list/map view                | -->
 
 ## Tech Stack
 
 ### Core Framework
 
-<!-- REPLACE: List your primary frameworks, language, and runtime. -->
-
-<!-- Examples (delete and replace):
-- **Next.js 15** with App Router
-- **Python 3.12** with FastAPI
-- **Go 1.22** with Chi router
-- **TypeScript** strict mode
-- **pnpm** / **npm** / **yarn** / **cargo** / **poetry** (your package manager)
--->
+- **Turborepo** monorepo
+- **Next.js 16** with App Router
+- **React 19**
+- **Payload CMS 3** (v3.81, admin app)
+- **TypeScript 5**
+- **PostgreSQL** (via Payload's Drizzle-based postgres adapter)
+- **npm** workspaces
 
 ### Project Structure
 
-<!-- REPLACE: Show your folder layout. Adjust for monorepo or single-app as needed. -->
-
-<!-- Example for a monorepo (delete and replace):
 ```
 apps/
-  web/              # Next.js frontend
-  api/              # Express API server
+  admin/            # Payload CMS - backoffice & API (port 3001)
 packages/
-  shared/           # Shared types and utilities
-  ui/               # Component library
-  db/               # Database schema and migrations
+  typescript-config/ # Shared TypeScript configuration
 ```
--->
 
-<!-- Example for a single app (delete and replace):
+### Admin App (`apps/admin/`)
+
+Payload CMS 3 headless content management system with Next.js 16 frontend. Provides admin panel, REST API, GraphQL API, auth system, and media uploads.
+
+**Key dependencies:**
+
+- Payload CMS 3.81 (`payload`, `@payloadcms/next`, `@payloadcms/ui`)
+- `@payloadcms/richtext-lexical` (rich text editor)
+- `@payloadcms/db-postgres` (PostgreSQL adapter)
+- `sharp` (image processing)
+- `graphql` (GraphQL API)
+
+**Testing:**
+
+- Vitest 4 + @testing-library/react (unit/integration tests)
+- Playwright (E2E tests)
+
+**Collections:**
+
+- `Users` -- auth-enabled, email-based login
+- `Media` -- file uploads with alt text, public read access
+
+**Source structure:**
+
 ```
 src/
-  app/              # Route handlers / pages
-  components/       # Reusable UI components
-  lib/              # Business logic and utilities
-  db/               # Database models and migrations
-  tests/            # Test files
+├── app/
+│   ├── (frontend)/          # Frontend-facing pages (auth-aware home page)
+│   ├── (payload)/           # Payload admin panel + API routes (auto-generated)
+│   └── my-route/            # Example custom API route
+├── collections/
+│   ├── Users.ts
+│   └── Media.ts
+└── payload.config.ts
+tests/
+├── int/                     # Integration tests (Vitest)
+├── e2e/                     # E2E tests (Playwright)
+└── helpers/
 ```
--->
 
 ### Database
 
-<!-- REPLACE: List your database(s), ORM, and migration tool. Delete if no database. -->
-
-<!-- Examples (delete and replace):
-- **PostgreSQL 16** via Supabase
-- **Prisma** ORM with migrations in `prisma/migrations/`
-- **Redis** for session cache and job queues
--->
+- **PostgreSQL** managed by Payload CMS via `@payloadcms/db-postgres` (Drizzle under the hood)
+- Migrations handled by Payload's built-in migration system
+- Only the `admin` app connects to the database directly
 
 ### Authentication
 
-<!-- REPLACE: Describe your auth system. Delete if no auth. -->
-
-<!-- Examples (delete and replace):
-- **NextAuth.js** with GitHub and Google OAuth providers
-- **Clerk** for user management and session handling
-- **Custom JWT** - tokens issued by `/api/auth/login`, verified via middleware
--->
-
-### Payments / Billing
-
-<!-- REPLACE: Describe your payment integration. Delete if no payments. -->
-
-<!-- Examples (delete and replace):
-- **Stripe** for subscriptions, webhooks at `/api/webhooks/stripe`
-- **LemonSqueezy** for one-time purchases
--->
-
-### Analytics / Monitoring
-
-<!-- REPLACE: List analytics and monitoring tools. Delete if none. -->
-
-<!-- Examples (delete and replace):
-- **PostHog** for product analytics
-- **Sentry** for error tracking (DSN in env vars)
-- **Vercel Analytics** for web vitals
--->
-
-### Styling
-
-<!-- REPLACE: Describe your styling approach. Delete if not a frontend project. -->
-
-<!-- Examples (delete and replace):
-- **Tailwind CSS 4** with custom design tokens in `tailwind.config.ts`
-- **shadcn/ui** components in `src/components/ui/`
-- **CSS Modules** with PostCSS
--->
+- **Payload CMS Auth** for admin users (via the Users collection)
 
 ### Key Architectural Decisions
 
-<!-- REPLACE: Document any non-obvious patterns or deviations from framework defaults that Claude needs to know about. These are the things that would trip up someone new to the codebase. Delete if none. -->
-
-<!-- Examples (delete and replace):
-- "All API routes use a shared middleware chain defined in `src/middleware/chain.ts` - never create raw route handlers"
-- "Navigation is driven by `config/nav.ts`, not by filesystem routing - update that file when adding pages"
-- "We use barrel exports (`index.ts`) in every module - always export new files through the barrel"
--->
+- The `admin` app is the single source of truth for data and exposes a REST API at `/api`
+- TypeScript config is shared via the `@laadmaar/typescript-config` package
 
 ## Important Paths
 
-<!-- REPLACE: List the files and directories Claude will need to reference most often. Focus on config files, entry points, and anything non-obvious. -->
-
-| Path | Purpose |
-| ---- | ------- |
-
-<!-- Examples (delete and replace):
-| `src/app/layout.tsx`         | Root layout with providers and global styles  |
-| `src/lib/db/schema.ts`      | Database schema (Drizzle / Prisma)             |
-| `src/middleware.ts`          | Auth and routing middleware                    |
-| `.env.example`              | Template for required environment variables     |
-| `docker-compose.yml`        | Local development services (DB, Redis, etc.)   |
--->
+| Path                               | Purpose                                           |
+| ---------------------------------- | ------------------------------------------------- |
+| `turbo.json`                       | Turborepo pipeline configuration                  |
+| `apps/admin/src/payload.config.ts` | Payload CMS configuration (collections, db, cors) |
+| `apps/admin/src/collections/`      | Payload collection definitions                    |
+| `apps/admin/.env.example`          | Admin app env template                            |
+| `packages/typescript-config/`      | Shared TS configs                                 |
 
 ## Build Commands
 
-<!-- REPLACE: List the commands needed to develop, build, test, and deploy. -->
-
 ```bash
-# Examples (delete and replace with your actual commands):
+# Development (from root)
+npm run dev                    # Start all apps (turbo)
+npm run dev -w @laadmaar/admin      # Start admin only (port 3001)
 
-# Development
-npm run dev               # Start dev server
-npm run db:migrate        # Run database migrations
-npm run db:seed           # Seed database with test data
+# Build
+npm run build                  # Build all apps
 
-# Testing
-npm run test              # Run unit tests
-npm run test:e2e          # Run end-to-end tests
-npm run lint              # Lint and type-check
+# Lint
+npm run lint                   # Lint all apps
 
-# Production
-npm run build             # Production build
-npm run start             # Start production server
-
-# Utilities
-npm run generate          # Generate types from schema
-npm run db:studio         # Open database GUI
+# Payload
+npm run generate:types         # Generate Payload TypeScript types
 ```
 
 ## Environment Variables
 
-<!-- REPLACE: List environment variables grouped by importance. Never put actual secret values here - just the variable names and descriptions. -->
+**Admin app (`apps/admin/.env`):**
 
-**Required for build:**
-
-<!-- Examples (delete and replace):
 - `DATABASE_URL` - PostgreSQL connection string
-- `NEXTAUTH_SECRET` - Session encryption key
-- `NEXTAUTH_URL` - Canonical app URL (e.g., http://localhost:3000)
--->
-
-**Required for full functionality:**
-
-<!-- Examples (delete and replace):
-- `STRIPE_SECRET_KEY` - Stripe API key for server-side operations
-- `STRIPE_WEBHOOK_SECRET` - Webhook signature verification
-- `RESEND_API_KEY` - Transactional email sending
-- `SENTRY_DSN` - Error reporting endpoint
--->
-
-**Optional:**
-
-<!-- Examples (delete and replace):
-- `ANALYTICS_ID` - PostHog project ID (analytics disabled if missing)
-- `LOG_LEVEL` - Defaults to "info" in production, "debug" in development
--->
+- `PAYLOAD_SECRET` - Secret key for Payload CMS encryption
+- `MECHANICS_APP_URL` - Mechanics app origin for CORS (default: `http://localhost:3000`)
 
 ## Common Gotchas
 
-<!-- REPLACE: List the things that regularly trip people up in this codebase. These save Claude (and your future self) hours of debugging. -->
-
-<!-- Examples (delete and replace):
-1. **Env vars require restart** - Next.js caches env vars at build time. After changing `.env.local`, restart the dev server.
-2. **Migration order matters** - Always run `db:migrate` before `db:seed`. Seeds depend on the latest schema.
-3. **Port conflicts** - The API runs on :3001 and the frontend on :3000. Docker Compose maps Redis to :6380 (not default 6379) to avoid conflicts.
-4. **Generated files** - Files in `src/generated/` are auto-created by `npm run generate`. Never edit them directly.
-5. **Import aliases** - Use `@/` for `src/` imports. Absolute paths break in the test runner.
--->
+1. **Port assignment** - Admin runs on `:3001`, hardcoded in `package.json` scripts.
+2. **Payload generated files** - Files in `apps/admin/src/app/(payload)/` are generated by Payload. Do not edit them manually.
+3. **Database required** - The admin app needs a running PostgreSQL instance. Set `DATABASE_URL` before running.
 
 ## Workflows
 
-<!-- REPLACE: Describe any recurring development workflows or team conventions. -->
-
-<!-- Examples (delete and replace):
-1. Feature branches follow `feature/<ticket-id>-<short-description>` naming
-2. PRs require passing CI checks and one approval before merge
-3. Database changes always need a migration file, never manual schema edits
-4. New API endpoints require corresponding integration tests in `tests/api/`
--->
-
 ## Notes
-
-<!-- REPLACE: Any additional context that doesn't fit above. Delete if nothing to add. -->
-
-<!-- Examples (delete and replace):
-1. The staging environment uses a separate database - never point local dev at staging.
-2. We vendor the `@internal/legacy-sdk` package because upstream is unmaintained. Source is in `packages/legacy-sdk/`.
-3. The `/health` endpoint is called by the load balancer every 10 seconds - keep it fast and side-effect-free.
--->

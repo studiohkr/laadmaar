@@ -7,6 +7,9 @@ import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import { Mechanics } from './collections/Mechanics'
+import { Leads } from './collections/Leads'
+import { MechanicAvailability } from './collections/MechanicAvailability'
 import { seed } from './seed'
 
 const filename = fileURLToPath(import.meta.url)
@@ -19,7 +22,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media],
+  collections: [Users, Media, Mechanics, Leads, MechanicAvailability],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
@@ -30,7 +33,7 @@ export default buildConfig({
       connectionString: process.env.DATABASE_URL || '',
     },
   }),
-  sharp,
+  sharp: sharp as any, // eslint-disable-line @typescript-eslint/no-explicit-any
   plugins: [],
   cors: [process.env.MECHANICS_APP_URL || 'http://localhost:3000'],
   onInit: async (payload) => {

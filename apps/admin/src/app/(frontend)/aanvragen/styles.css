@@ -1,0 +1,161 @@
+.lead-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 45px;
+}
+
+@media (max-width: 400px) {
+  .lead-container {
+    padding: 24px;
+  }
+}
+
+.lead-form-wrapper {
+  width: 100%;
+  max-width: 520px;
+}
+
+.lead-form-wrapper h1 {
+  margin: 0 0 8px;
+  font-size: 36px;
+  line-height: 42px;
+}
+
+@media (max-width: 768px) {
+  .lead-form-wrapper h1 {
+    font-size: 28px;
+    line-height: 34px;
+  }
+}
+
+.lead-subtitle {
+  margin: 0 0 32px;
+  opacity: 0.7;
+}
+
+.lead-error {
+  background: rgba(220, 38, 38, 0.15);
+  border: 1px solid rgba(220, 38, 38, 0.4);
+  color: #fca5a5;
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin-bottom: 24px;
+  font-size: 15px;
+}
+
+.lead-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.lead-fieldset {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  padding: 20px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lead-fieldset legend {
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.6;
+  padding: 0 8px;
+}
+
+.lead-fieldset label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 15px;
+}
+
+.lead-fieldset input {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  padding: 10px 14px;
+  color: white;
+  font-size: 16px;
+  font-family: system-ui;
+  transition: border-color 0.15s;
+}
+
+.lead-fieldset input:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.lead-fieldset input::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.lead-button {
+  background: white;
+  color: black;
+  border: none;
+  border-radius: 6px;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  font-family: system-ui;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.lead-button:hover {
+  opacity: 0.9;
+}
+
+.lead-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.lead-success {
+  text-align: center;
+  max-width: 480px;
+}
+
+.lead-success h1 {
+  margin: 0 0 16px;
+  font-size: 36px;
+}
+
+.lead-success p {
+  opacity: 0.7;
+  margin: 0 0 32px;
+}
+
+.lead-home-link {
+  display: inline-block;
+  padding: 10px 24px;
+  background: white;
+  color: black;
+  text-decoration: none;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.lead-home-link:hover {
+  opacity: 0.9;
+}
+
+.lead-date-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 480px) {
+  .lead-date-row {
+    grid-template-columns: 1fr;
+  }
+}
